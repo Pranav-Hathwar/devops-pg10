@@ -6,6 +6,20 @@ elif [ "$(basename "$PWD")" != "devops-pg10" ]; then
   [ -d devops-pg10 ] || git clone https://github.com/Pranav-Hathwar/devops-pg10.git
   cd devops-pg10
 fi
+command -v docker >/dev/null || {
+  sudo apt-get update
+  sudo apt-get install -y docker.io
+  sudo systemctl enable --now docker
+  sudo usermod -aG docker "$USER"
+  echo "Docker is installed. Log out, log in again, then run this script again"
+  exit 1
+}
+command -v minikube >/dev/null || {
+  curl -Lo /tmp/minikube-linux-amd64 https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+  sudo install /tmp/minikube-linux-amd64 /usr/local/bin/minikube
+  rm -f /tmp/minikube-linux-amd64
+}
+minikube version
 k() { minikube kubectl -- "$@"; }
 minikube status >/dev/null 2>&1 || minikube start --driver=docker --cpus=2 --memory=4096
 minikube status
