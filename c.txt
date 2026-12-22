@@ -1,0 +1,69 @@
+# =====================================================================
+# PROGRAM 10: Demonstrate Kubernetes Dashboard and CLI for Cluster Monitoring
+# =====================================================================
+
+# =====================================================================
+# STEP 0: INSTALL DOCKER & MINIKUBE (Run only if not installed on college system)
+# =====================================================================
+# 1. Install Docker (if "PROVIDER_DOCKER_NOT_FOUND" occurs)
+sudo apt-get update
+sudo apt-get install -y docker.io
+sudo systemctl enable --now docker
+sudo usermod -aG docker $USER
+
+# 2. Install Minikube (if "minikube: command not found" occurs)
+curl -LO https://storage.googleapis.com/minikube/releases/latest/minikube-linux-amd64
+sudo install minikube-linux-amd64 /usr/local/bin/minikube
+rm -f minikube-linux-amd64
+minikube version
+
+
+# =====================================================================
+# STEP 1: INITIATE MINIKUBE WITH SPECIFIC CPUS AND MEMORY
+# =====================================================================
+minikube start --driver=docker --cpus=2 --memory=4096
+minikube status
+
+
+# =====================================================================
+# STEP 2: APPLY DEPLOYMENT AND SERVICE YAML FILES
+# =====================================================================
+minikube kubectl -- apply -f deployment.yaml
+minikube kubectl -- apply -f service.yaml
+
+
+# =====================================================================
+# STEP 3: MONITOR VIA CLI (PODS, NODES, SERVICES, LOGS, DESCRIBE)
+# =====================================================================
+# Check pods
+minikube kubectl -- get pods
+
+# Check nodes
+minikube kubectl -- get nodes
+
+# Check services
+minikube kubectl -- get svc
+
+# Check pod logs (replace <pod-name> with an actual pod name from "get pods")
+# minikube kubectl -- logs <pod-name>
+
+# Describe pod (replace <pod-name> with an actual pod name from "get pods")
+# minikube kubectl -- describe pod <pod-name>
+
+
+# =====================================================================
+# STEP 4: ACCESS APPLICATION VIA MINIKUBE & OPEN KUBERNETES DASHBOARD
+# =====================================================================
+# Access the service in the browser
+minikube service nginx-service
+
+# Open the Kubernetes Dashboard (runs in foreground; press Ctrl+C when done)
+minikube dashboard
+
+
+# =====================================================================
+# STEP 5: CLEAN-UP PROCESS (After Lab Completion)
+# =====================================================================
+minikube kubectl -- delete pods --all
+minikube kubectl -- delete svc --all
+minikube kubectl -- delete deployments --all
